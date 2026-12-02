@@ -172,6 +172,20 @@
 .case-gallery--stacked > .case-shot { padding: 0; }
 .case-media-pair .case-shot { padding: clamp(12px, 2.4vw, 34px); }
 .case-caption { margin-top: 10px; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.case-video > * { width: min(100%, 480px); }
+.case-video video {
+  display: block;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  background: var(--ink);
+}
+.case-video .case-caption strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 1rem;
+}
 .case-phone { background: var(--accent); }
 .case-phone .case-caption { text-align: center; }
 .proto {

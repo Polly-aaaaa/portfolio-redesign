@@ -1,4 +1,4 @@
-// Разметку кейсов генерирует tools/build.mjs. В браузере этот файл включает просмотр изображений.
+// tools/build.mjs генерирует разметку кейсов. В браузере этот файл включает просмотр медиа.
 const attr = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
 function picture(key, { alt = '', eager = false } = {}) {
@@ -88,6 +88,15 @@ function figure(key, caption = '', narrow = false) {
   </figure>`;
 }
 
+function videoFigure({ key, title, caption }) {
+  return `<figure class="case-shot case-video">
+    <video width="480" height="640" poster="assets/${key}.webp" preload="none" muted playsinline controls aria-label="${attr(title)} — раскрытие">
+      <source src="assets/${key}.mp4" type="video/mp4" />
+    </video>
+    <figcaption class="case-caption"><strong>${title}</strong>${caption}</figcaption>
+  </figure>`;
+}
+
 function renderBlock(block) {
   if (block.h) return `<h3 class="case-subtitle">${block.h}</h3>`;
   if (block.p) return `<p>${block.p}</p>`;
@@ -95,13 +104,14 @@ function renderBlock(block) {
   if (block.ul) return `<ul class="case-text-list">${block.ul.map((item) => `<li>${item}</li>`).join('')}</ul>`;
   if (block.img) return figure(block.img, block.caption, block.narrow);
   if (block.pair) return `<div class="case-media-pair">${block.pair.map((key, index) => figure(key, block.captions?.[index])).join('')}</div>`;
+  if (block.videos) return `<div class="case-media-pair">${block.videos.map(videoFigure).join('')}</div>`;
   return '';
 }
 
 function renderNarrative(blocks) {
   const groups = [];
   for (const block of blocks) {
-    const media = Boolean(block.img || block.pair);
+    const media = Boolean(block.img || block.pair || block.videos);
     const previous = groups.at(-1);
     if (previous?.media === media) previous.blocks.push(block);
     else groups.push({ media, blocks: [block] });
@@ -222,4 +232,19 @@ if (typeof document !== 'undefined') {
   lightbox.addEventListener('click', (event) => {
     if (event.target === lightbox) lightbox.close();
   });
+
+  const videos = document.querySelectorAll('.case-video video');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  if (videos.length && motion.matches && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < .5) continue;
+        const video = entry.target;
+        observer.unobserve(video);
+        if (!motion.matches || !video.paused || video.currentTime > 0) continue;
+        video.play().catch(() => {});
+      }
+    }, { threshold: .5 });
+    videos.forEach((video) => observer.observe(video));
+  }
 }
