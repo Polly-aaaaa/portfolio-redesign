@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Роза · Darium — интерактивная модель</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Интерактивная роза Darium с раскрытием бутона, поливом и выбором цвета.">
+<style>
+/* layout: one-screen tool — narrow control rail on the left, live stage fills the rest; stacks on phones */
+:root{
+  --bg:#f1eef0; --panel:#fbfafb; --fg:#2a2229; --muted:#7a6f78; --line:#e2dce1; --accent:#b8325a; --stage:#0e0c13;
+  --f-display:"Unbounded", "Manrope", system-ui, sans-serif; --f-body:"Manrope", system-ui, sans-serif; --f-mono:"JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#17131a;--panel:#1f1a22;--fg:#efe8ee;--muted:#a597a2;--line:#352d38;--accent:#f0789a;--stage:#0e0c13;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17131a;--panel:#1f1a22;--fg:#efe8ee;--muted:#a597a2;--line:#352d38;--accent:#f0789a;--stage:#0e0c13;color-scheme:dark}
+html,body{height:100%}
+body{margin:0}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8ea;font:13px var(--f-mono);pointer-events:none}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--f-body)}
+.app{display:grid;grid-template-columns:300px 1fr;height:100%;min-height:0}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:18px 16px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+h1{font:600 17px/1.2 var(--f-display);margin:0;letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.sleep-gene[hidden]{display:none}
+legend{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;padding:0}
+.row{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center}
+.gene{display:grid;gap:4px}
+.sl{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center}
+.sl output{font:12px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+select,input[type=text]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0;width:100%}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seed{display:grid;grid-template-columns:1fr auto auto;gap:6px}
+button{font:inherit;font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.disp{font:12px/1.6 var(--f-mono);color:var(--muted);display:grid;grid-template-columns:auto 1fr;gap:0 10px;font-variant-numeric:tabular-nums}
+.disp b{color:var(--fg);font-weight:500}
+main{position:relative;background:var(--stage);min-width:0;min-height:0}
+canvas{display:block;width:100%;height:100%}
+.status{position:absolute;left:16px;bottom:12px;font:12px var(--f-mono);color:#9a8fa0;text-shadow:0 0 6px #000}
+.view-tools{position:absolute;z-index:2;top:12px;left:12px;display:flex;gap:8px}.view-tools button{background:#16121cd9;color:#eee5ed;border-color:#ffffff26;backdrop-filter:blur(12px)}
+.lil-gui.root{position:absolute;top:56px;right:10px;max-height:calc(100% - 20px);overflow:auto}
+.note{font-size:12px;color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+.chk input{accent-color:var(--accent);width:16px;height:16px}
+ .views-field{display:grid;grid-template-columns:1fr 98px;align-items:center;gap:8px}
+ .views-field input{box-sizing:border-box;width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+ .milestones{display:grid;gap:5px;list-style:none;margin:0;padding:0;font-size:12px}
+ .milestones li{display:grid;grid-template-columns:48px 1fr auto;align-items:baseline;gap:6px;color:var(--muted)}
+ .milestones li[data-reached]{color:var(--fg)}
+ .milestones li[data-reached] .milestone-status{color:var(--accent)}
+ .milestone-count{font:12px var(--f-mono);white-space:nowrap}
+ .dissolve-field{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:13px}
+ .dissolve-field input{min-width:0;margin:0}
+ :disabled{cursor:default}
+@media (max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:56vh auto;height:auto}main{order:-1;height:56vh}aside{border-right:0;border-top:1px solid var(--line)}}
+
+/* 12.10: загрузка цветка — кольцо прогресса поверх сцены */
+.loader{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(120% 90% at 50% 38%,#141018 0%,#07060a 60%,#030305 100%);transition:opacity .9s ease;color:#e9dccd}
+.loader.out{opacity:0;pointer-events:none}
+.loader .ring{position:relative;width:132px;height:132px}
+.loader svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.loader .trk{fill:none;stroke:#ffffff14;stroke-width:2.5}
+.loader .bar{fill:none;stroke:url(#ldg);stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 6px #ff9a4a88)}
+.loader .pct{position:absolute;inset:0;display:grid;place-items:center;font:500 22px/1 var(--f-display);letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#f6e6d2}
+.loader .cap{font:500 13px/1.3 var(--f-body);letter-spacing:.04em;color:#cbb8a4;min-height:1.3em;text-align:center}
+.loader .spark{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff3df;box-shadow:0 0 10px 3px #ffb46a;left:50%;top:50%}
+@media (prefers-reduced-motion: reduce){.loader{transition:none}}
+</style>
+<link rel="stylesheet" href="../viewer.css" />
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","three/examples/jsm/":"./vendor/three/examples/jsm/"}}</script>
+
+</head><body>
+<datalist id="ticks"><option value="100"></option><option value="200"></option><option value="300"></option></datalist>
+<div class="app">
+  <aside>
+    <div><h1>Роза у водопада</h1><div class="sub">Интерактивное превью · Darium<br>Вращайте розу и меняйте её черты. Первая загрузка может занять немного времени.</div></div>
+    <div><label for="roseState" class="note">Состояние розы</label><select id="roseState" style="width:100%;margin:6px 0 10px"><option value="open">Раскрытая роза</option><option value="closed">Закрытый бутон · покой</option></select><button id="bloomGo" class="primary" style="width:100%">Раскрытие ▶</button><div class="note" style="margin-top:6px">Бутон раскрывается до шага 1 выбранных генов (2 гена бутона и ген стебля)</div></div>
+    <fieldset><legend>Бутон — 2 гена из 5</legend>
+      <div class="gene"><select id="budA"></select><div class="sl"><input type="range" id="stepA" min="10" max="300" step="10" list="ticks" aria-label="Сила гена"><output id="stepA_o"></output></div></div>
+      <div class="gene"><select id="budB"></select><div class="sl"><input type="range" id="stepB" min="10" max="300" step="10" list="ticks" aria-label="Сила гена"><output id="stepB_o"></output></div></div>
+      <label class="gene sleep-gene" hidden><span class="note">Дремлющий ген</span><select id="sleepBud"></select></label>
+    </fieldset>
+    <fieldset><legend>Стебель и листья — 1 ген из 3</legend>
+      <div class="gene"><select id="stemG"></select><div class="sl"><input type="range" id="stepS" min="10" max="300" step="10" list="ticks" aria-label="Сила гена"><output id="stepS_o"></output></div></div>
+      <label class="gene sleep-gene" hidden><span class="note">Дремлющий ген</span><select id="sleepStem"></select></label>
+    </fieldset>
+    <fieldset><legend>Цвет — тест дня 1</legend>
+      <div class="gene"><select id="pal"></select><div class="sl"><input type="range" id="stepC" min="10" max="300" step="10" list="ticks" aria-label="Сила гена"><output id="stepC_o"></output></div></div>
+      <label class="gene sleep-gene" hidden><span class="note">Дремлющий ген</span><select id="sleepColor"></select></label>
+    </fieldset>
+    <fieldset><legend>Свет — тест дня 3</legend>
+      <div class="gene"><select id="aura"></select><div class="sl"><input type="range" id="stepL" min="10" max="300" step="10" list="ticks" aria-label="Сила гена"><output id="stepL_o"></output></div></div>
+      <label class="gene sleep-gene" hidden><span class="note">Дремлющий ген</span><select id="sleepLight"></select></label>
+    </fieldset>
+     <fieldset><legend>Талисманы — тест дня 7</legend>
+       <div class="gene"><select id="talisman" aria-label="Ген талисмана" disabled><option value="">Без эффекта</option></select><div class="sl"><input type="range" id="talisman-step" min="1" max="3" step="1" value="1" aria-label="Шаг талисмана" disabled><output for="talisman-step">шаг 1</output></div></div>
+       <div class="note" id="talisman-status" role="status"></div>
+     </fieldset>
+     <fieldset><legend>Награды за просмотры</legend>
+       <label class="views-field" for="view-count">Условные просмотры <input id="view-count" type="number" min="0" step="1" value="0" inputmode="numeric" disabled></label>
+       <ul class="milestones" id="view-milestones" aria-label="Пороги просмотров"></ul>
+       <button id="reset-views" disabled>Сбросить просмотры</button>
+       <label class="chk"><input type="checkbox" id="domeOn" disabled> Стеклянный купол</label>
+       <label class="dissolve-field">Растворение купола <input type="range" id="domeDis" min="0" max="1" step="0.01" value="0" disabled></label>
+    </fieldset>
+    <fieldset><legend>Сид подарка — дисперсия</legend>
+      <div class="seed"><input type="text" id="seed" value="order-8F3K2" aria-label="Сид"><button id="rnd" class="primary">Другой</button><button id="neu" title="Без дисперсии">Эталон</button></div>
+      <div class="disp" id="disp"></div>
+    </fieldset>
+    <fieldset><legend>Жизнь</legend>
+      <label class="chk"><input type="checkbox" id="windOn" checked> Покачивание на ветру</label>
+      <label class="chk"><input type="checkbox" id="glideOn" checked> Скользящий блик</label>
+      <label class="chk"><input type="checkbox" id="dustOn" checked> Водяная пыль</label>
+      <label class="chk"><input type="checkbox" id="dewOn" checked> Роса: капли с листьев</label>
+       <button id="waterGo" class="primary" disabled>Полить</button>
+      <div class="note" id="sleepWakeNote" role="status" hidden></div>
+      <label class="chk"><input type="checkbox" id="flowOn" checked> Течение водопада, искры и блики</label>
+    </fieldset>
+    <div class="note">Крутить — мышью или пальцем. Одинаковые гены с разным сидом дают разные цветы. Окружение, водопад, ветер и водяная пыль от генов не зависят. Роза вращается вокруг стебля, наклон камеры зафиксирован. В разделе «Настройки света» — ползунки стиля; «Скопировать настройки» кладёт значения в буфер обмена.</div>
+  </aside>
+  <main><div class="view-tools"><button id="resetView">Сбросить ракурс</button><button id="styleToggle" aria-expanded="false">Настройки света</button></div><canvas id="c"></canvas><div class="loader" id="ld" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Загрузка розы">
+    <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ldg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".55" stop-color="#e08a3c"/><stop offset="1" stop-color="#b8325a"/></linearGradient></defs>
+      <circle class="trk" cx="50" cy="50" r="44"/><circle class="bar" id="ldb" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
+      <div class="spark" id="lds"></div><div class="pct" id="ldp">0%</div></div>
+    <div class="cap" id="ldc">Загружаю розу…</div></div><div class="status" id="st">Загрузка модели…</div></main>
+</div>
+
+<script>
+function previewError(message) {
+ const loader=document.getElementById('ld');
+ if (!loader || loader.classList.contains('out')) return;
+ const cap=document.getElementById('ldc');
+ cap.textContent=message;
+ cap.style.cssText='max-width:360px;line-height:1.7;padding:20px';
+ loader.querySelector('.ring').style.display='none';
+ document.getElementById('st').textContent='3D-превью недоступно';
+ if(!document.getElementById('retryPreview')) {
+ const retry=document.createElement('button'); retry.id='retryPreview';
+ retry.textContent='Обновить страницу'; retry.onclick=()=>location.reload();
+ loader.appendChild(retry);
+ }
+}
+window.addEventListener('error', function(e) {
+ previewError(/WebGL|context/i.test(e.message||'')
+ ? 'Для просмотра розы нужен WebGL. Откройте страницу в браузере с включённым аппаратным ускорением.'
+ : 'Не удалось загрузить превью. Проверьте соединение и обновите страницу.');
+});
+window.addEventListener('unhandledrejection',function(e){previewError('Не удалось загрузить превью. Проверьте соединение и обновите страницу.');});
+</script>
+<script type="module">
+  import { showViewerError } from '../viewer.js';
+  import('./scene.js').catch(error => {
+    console.error(error);
+    showViewerError();
+  });
+</script>
+</body></html>

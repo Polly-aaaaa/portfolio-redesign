@@ -1,0 +1,4 @@
+Leaf material microtexture derived from “Helianthus annuus (Sunflower) – leaf veins” by Forest & Kim Starr.
+Original: https://www.flickr.com/photos/starr-environmental/28034254456/
+License: Creative Commons Attribution 3.0 United States, https://creativecommons.org/licenses/by/3.0/us/
+Changes by Darium: crop, resampling, monochrome conversion and extraction of vein, surface relief and mottle channels.

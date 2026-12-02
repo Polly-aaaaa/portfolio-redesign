@@ -1,0 +1,81 @@
+{
+ "_comment": "Тест дня 1 — палитра всего цветка. HEX в sRGB; шейдер переводит в линейное пространство. core = сердце, body = тело, outer→outer2 = внешние ряды (от середины к краю лепестка), rim/rim2 = кайма, leaf = акцент листьев, core_span = сколько места у сердца (по умолчанию 0.45).",
+ "type_color": "#E8476A",
+ "stem_color": "#6E5E22",
+ "leaf_green": "#3E8E3A",
+ "palettes": {
+  "confidence": {
+   "name": "Уверенность",
+   "core": "#FF7A3D",
+   "body": "#E8476A",
+   "outer": "#2C6FE0",
+   "outer2": "#27C3C9",
+   "rim": "#E2309A",
+   "leaf": "#2F6FD0"
+  },
+  "friendly": {
+   "name": "Дружелюбие",
+   "core": "#FFC23F",
+   "body": "#FF9466",
+   "outer": "#E8476A",
+   "outer2": "#F2607E",
+   "rim": "#FF6A55",
+   "leaf": "#D9A23A"
+  },
+  "natural": {
+   "name": "Естественность",
+   "core": "#E8476A",
+   "body": "#F59AB0",
+   "outer": "#8ED68C",
+   "outer2": "#B9E07A",
+   "rim": "#F0628F",
+   "leaf": "#4FC25A"
+  },
+  "lively": {
+   "name": "Живость",
+   "core": "#FFC233",
+   "body": "#E8476A",
+   "outer": "#3550E0",
+   "outer2": "#4B7BF0",
+   "rim": "#FFC233",
+   "rim2": "#3550E0",
+   "leaf": "#3A6FE0"
+  },
+  "people": {
+   "name": "Интерес к людям",
+   "core": "#9B6BFF",
+   "body": "#BE95FF",
+   "outer": "#5FA6F2",
+   "outer2": "#86C8F8",
+   "rim": "#E8476A",
+   "leaf": "#6E8FC0",
+   "core_span": 0.62
+  }
+ },
+ "dispersion": {
+  "edge_shift": [
+   -0.08,
+   0.08
+  ],
+  "cold_dir": [
+   0,
+   6.283185307179586
+  ],
+  "asym": [
+   0.1,
+   0.22
+  ],
+  "rim_w": [
+   0.85,
+   1.2
+  ],
+  "hue_deg": [
+   -7,
+   7
+  ],
+  "leaf_mix": [
+   0.45,
+   1.0
+  ]
+ }
+}

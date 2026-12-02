@@ -88,12 +88,15 @@ function figure(key, caption = '', narrow = false) {
   </figure>`;
 }
 
-function videoFigure({ key, title, caption }) {
-  return `<figure class="case-shot case-video">
-    <video width="480" height="640" poster="assets/${key}.webp" preload="none" muted playsinline controls aria-label="${attr(title)} — раскрытие">
-      <source src="assets/${key}.mp4" type="video/mp4" />
-    </video>
-    <figcaption class="case-caption"><strong>${title}</strong>${caption}</figcaption>
+function modelFigure({ key, title, caption, src }) {
+  return `<figure class="case-shot case-model">
+    <div id="model-${key}" class="case-model-stage">
+      <img src="assets/darium-${key}-bloom.webp" width="480" height="640" loading="lazy" decoding="async" alt="${attr(title)}" />
+    </div>
+    <figcaption class="case-caption">
+      <span><strong>${title}</strong>${caption}</span>
+      <a href="${attr(src)}" class="case-model-toggle" aria-label="Открыть 3D — ${attr(title)}" data-model="${attr(title)}" aria-controls="model-${key}">Открыть 3D</a>
+    </figcaption>
   </figure>`;
 }
 
@@ -104,14 +107,14 @@ function renderBlock(block) {
   if (block.ul) return `<ul class="case-text-list">${block.ul.map((item) => `<li>${item}</li>`).join('')}</ul>`;
   if (block.img) return figure(block.img, block.caption, block.narrow);
   if (block.pair) return `<div class="case-media-pair">${block.pair.map((key, index) => figure(key, block.captions?.[index])).join('')}</div>`;
-  if (block.videos) return `<div class="case-media-pair">${block.videos.map(videoFigure).join('')}</div>`;
+  if (block.models) return `<div class="case-media-pair">${block.models.map(modelFigure).join('')}</div>`;
   return '';
 }
 
 function renderNarrative(blocks) {
   const groups = [];
   for (const block of blocks) {
-    const media = Boolean(block.img || block.pair || block.videos);
+    const media = Boolean(block.img || block.pair || block.models);
     const previous = groups.at(-1);
     if (previous?.media === media) previous.blocks.push(block);
     else groups.push({ media, blocks: [block] });
@@ -233,18 +236,28 @@ if (typeof document !== 'undefined') {
     if (event.target === lightbox) lightbox.close();
   });
 
-  const videos = document.querySelectorAll('.case-video video');
-  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  if (videos.length && motion.matches && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.intersectionRatio < .5) continue;
-        const video = entry.target;
-        observer.unobserve(video);
-        if (!motion.matches || !video.paused || video.currentTime > 0) continue;
-        video.play().catch(() => {});
+  for (const link of document.querySelectorAll('[data-model]')) {
+    const stage = document.getElementById(link.getAttribute('aria-controls'));
+    const poster = stage.querySelector('img');
+    link.setAttribute('aria-expanded', 'false');
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const existing = stage.querySelector('iframe');
+      if (existing) {
+        existing.remove();
+      } else {
+        const viewer = document.createElement('iframe');
+        viewer.src = link.href;
+        viewer.title = `${link.dataset.model} — интерактивная 3D-модель`;
+        stage.append(viewer);
+        viewer.focus({ preventScroll: true });
       }
-    }, { threshold: .5 });
-    videos.forEach((video) => observer.observe(video));
+      poster.hidden = !existing;
+      const label = existing ? 'Открыть 3D' : 'Закрыть 3D';
+      link.textContent = label;
+      link.setAttribute('aria-expanded', String(!existing));
+      link.setAttribute('aria-label', `${label} — ${link.dataset.model}`);
+    });
   }
 }

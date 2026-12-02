@@ -172,20 +172,44 @@
 .case-gallery--stacked > .case-shot { padding: 0; }
 .case-media-pair .case-shot { padding: clamp(12px, 2.4vw, 34px); }
 .case-caption { margin-top: 10px; color: var(--muted); font-size: .875rem; line-height: 1.45; }
-.case-video > * { width: min(100%, 480px); }
-.case-video video {
-  display: block;
-  height: auto;
+.case-model > * { width: min(100%, 480px); }
+.case-model-stage {
   aspect-ratio: 3 / 4;
+  overflow: hidden;
   border-radius: 8px;
   background: var(--ink);
 }
-.case-video .case-caption strong {
+.case-model-stage :is(img, iframe) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.case-model-stage [hidden] { display: none; }
+.case-model .case-caption {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.case-model .case-caption strong {
   display: block;
   margin-bottom: 4px;
   color: var(--ink);
   font-size: 1rem;
 }
+.case-model-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.case-model-toggle:is(:hover, :focus-visible) { background: var(--accent); }
 .case-phone { background: var(--accent); }
 .case-phone .case-caption { text-align: center; }
 .proto {
