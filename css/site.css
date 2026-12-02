@@ -109,6 +109,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 .project { display: grid; gap: 16px; min-width: 0; }
 .project-media { position: relative; overflow: hidden; border-radius: 12px; background: var(--surface); }
 .project-media img { width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; transition: transform .65s var(--ease); }
+.project-media .project-cover-portrait { aspect-ratio: 4 / 5; }
 .project-copy { min-width: 0; }
 .project-meta { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .8125rem; line-height: 1.25; }
 .project-title { margin-top: 11px; font-size: clamp(1.45rem, 2.1vw, 2.15rem); font-weight: 600; letter-spacing: -.043em; line-height: 1.12; text-wrap: balance; transition: color .25s; }
