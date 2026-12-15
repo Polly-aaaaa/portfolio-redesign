@@ -30,6 +30,7 @@ for (const id of CASE_ORDER) {
     .replaceAll('{{description}}', attr(describe(c)))
     .replaceAll('{{url}}', `${SITE}case-${id}.html`)
     .replaceAll('{{image}}', `${SITE}assets/og/${id}.jpg`)
+    .replace('{{extraStyles}}', id === 'darium' ? '<link rel="stylesheet" href="css/darium.css?v=1" />\n  ' : '')
     .replace('{{content}}', () => caseHTML(id))
     .replace(/[ \t]+$/gm, '');
   writeFileSync(new URL(`../case-${id}.html`, import.meta.url), page);

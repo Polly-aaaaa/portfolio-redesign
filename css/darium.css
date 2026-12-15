@@ -1,0 +1,92 @@
+/* Onest, margins and colours come from the portfolio. */
+.darium-intro .case-title { text-wrap: balance; }
+.darium-intro .case-lead { text-wrap: pretty; }
+.darium-intro .case-meta { font-size: clamp(.94rem,1.2vw,1.15rem); }
+.darium-intro .case-meta > div:last-child { grid-column: 1 / -1; }
+@media (min-width: 960px) {
+  .darium-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 5vw;
+    margin: var(--edge) var(--edge) 0;
+    padding: 118px max(4vw, (100vw - 1280px)/2) clamp(42px, 5vw, 76px);
+    background: var(--accent);
+    border-radius: var(--radius);
+  }
+  .darium-intro .case-hero { margin: 0; padding: 0; min-height: 0; }
+  .darium-intro .case-hero-inner { width: 100%; }
+  .darium-intro .case-title { font-size: min(6.1vw, 91px); }
+  .darium-intro .case-lead { margin-top: 30px; font-size: min(2vw, 29px); line-height: 1.28; }
+  .darium-intro .case-meta { display: flex; gap: 1.4vw; padding-top: 40px; margin-top: 0; }
+  .darium-intro .case-cover:has(img) { margin: 0; width: 100%; max-width: 100%; }
+  .darium-intro .case-cover img[src] { width: 100%; height: auto; max-height: none; }
+}
+.case-section-title { text-wrap: balance; overflow-wrap: anywhere; }
+.case-section { padding-bottom: clamp(64px, 7.5vw, 112px); }
+.case-section:has(#case-summary-title) { padding-top: clamp(60px, 7vw, 110px); }
+.case-chapter { gap: clamp(24px, 3vw, 46px); }
+.case-prose, .case-brief-field, .case-results-list { text-wrap: pretty; }
+.case-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--accent);
+  padding: clamp(24px,4vw,58px);
+}
+.case-numbers div { display: flex; flex-direction: column-reverse; justify-content: end; gap: 12px; }
+.case-numbers dd { font-size: clamp(28px,4.65vw,68px); line-height: 1; font-weight: 670; letter-spacing: -.055em; }
+.case-numbers dt { max-width: 23ch; line-height: 1.4; color: var(--paper); font-size: clamp(16px,1.35vw,20px); }
+.case-prose .case-flows, .case-prose .case-changes { margin-top: 32px; }
+.case-flows { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.case-flows ol { padding: 0; margin-top: 16px; }
+.case-flows li { position: relative; padding: 0 0 24px 26px; }
+.case-flows li:last-child { padding-bottom: 0; }
+.case-flows li::before { content: ''; position: absolute; top: .47em; left: 0; background: var(--ink); width: 10px; height: 10px; border-radius: 50%; }
+.case-flows li:not(:last-child)::after { content: ''; position: absolute; left: 4px; top: calc(.47em + 10px); height: calc(100% - 10px); width: 2px; background: var(--accent); }
+.case-changes > div { padding: 24px 0; border-top: 1px solid var(--line); }
+.case-changes > div:last-child { padding-bottom: 0; }
+.case-changes dl { margin-top: 16px; display: grid; gap: 24px; grid-template-columns: 1fr 1.3fr; }
+.case-changes dt { font-weight: 660; margin-bottom: 6px; }
+.case-changes dd { font-size: clamp(16px,1.35vw,19px); line-height: 1.5; color: var(--muted); }
+.case-changes dl > div:last-child { border-left: 3px solid var(--accent); padding-left: 20px; }
+.case-gallery { width: min(calc(100% - var(--edge) * 2), 1280px); margin-inline: auto; }
+.case-gallery .darium-pair { align-items: center; gap: clamp(22px,4vw,72px); }
+.case-gallery .darium-pair:has(figure:nth-child(3)) { grid-template-columns: repeat(3,minmax(0,290px)); }
+.case-gallery .darium-pair img { display: block; }
+.case-gallery .case-caption { line-height: 1.4; }
+.case-flowers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--edge); }
+.case-flowers .case-shot { padding: 0; background: none; }
+.case-flowers .case-shot video, .case-flowers .case-media-view, .case-flowers img { border-radius: 16px; aspect-ratio: 3/4; object-fit: cover; }
+.case-flowers .case-caption { margin-top: 15px; }
+.case-flowers .case-caption strong { font-size: clamp(19px,1.8vw,26px); }
+.case-responsive { display: grid; grid-template-columns: 23fr 77fr; gap: 4%; align-items: center; background: var(--surface); padding: 5%; border-radius: var(--radius); }
+.case-responsive .case-shot { padding: 0; background: none; }
+.case-responsive .case-media-view { box-shadow: 0 8px 28px #2f19351a; }
+.case-responsive .case-caption { color: var(--ink); text-align: center; }
+.case-results-list a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+@media(max-width:720px) {
+  .case-numbers, .case-flows, .case-changes dl, .case-flowers, .case-responsive { grid-template-columns: 1fr; }
+  .case-numbers { gap: 18px; }
+  .case-numbers div { gap: 8px; }
+  .case-numbers div + div { border-top: 1px solid #ffffff40; padding-top: 18px; }
+  .case-numbers dd { font-size: 39px; }
+  .case-numbers dt { max-width: none; }
+  .case-changes dl { gap: 16px; }
+  .case-flowers, .case-responsive { gap: 30px; }
+  .case-flowers { max-width: 430px; margin-inline: auto; }
+  .case-responsive figure:first-child { width: min(78%, 280px); margin: auto; }
+  .case-gallery .darium-pair:has(figure:nth-child(3)) { grid-template-columns: minmax(0,300px); }
+}
+@media (max-width:959px) {
+  .darium-intro .case-title { font-size: clamp(25px, 9.5vw, 65px); }
+  .darium-intro .case-hero { padding-block: 100px 36px; }
+  .darium-intro .case-meta { margin-top: 28px; }
+}
+@media (min-width:721px) {
+  .case-flows { grid-template-rows: auto repeat(4,auto); row-gap: 0; }
+  .case-flows > div { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
+  .case-flows ol { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+}
