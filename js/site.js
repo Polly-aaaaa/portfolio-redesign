@@ -8,6 +8,15 @@ function setMenu(open) {
   menuButton.setAttribute('aria-expanded', String(open));
 }
 
+// Mask the text independently of the button surface and focus outline.
+document.querySelectorAll('.button').forEach((button) => {
+  if (button.childElementCount || !button.textContent.trim()) return;
+  const label = document.createElement('span');
+  label.className = 'button-label';
+  label.textContent = button.textContent;
+  button.replaceChildren(label);
+});
+
 nav.classList.add('enhanced');
 menuButton.hidden = false;
 menuButton.addEventListener('click', () => {
