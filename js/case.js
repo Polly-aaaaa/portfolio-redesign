@@ -103,7 +103,7 @@ function renderBlock(block) {
   if (block.label) return `<p class="case-gallery-label">${block.label}</p>`;
   if (block.ul) return `<ul class="case-text-list">${block.ul.map((item) => `<li>${item}</li>`).join('')}</ul>`;
   if (block.img) return figure(block.img, block.caption, block.narrow);
-  if (block.pair) return `<div class="case-media-pair">${block.pair.map((key, index) => figure(key, block.captions?.[index])).join('')}</div>`;
+  if (block.pair) return `<div class="case-media-pair${block.mobileScreens ? ' darium-pair' : ''}">${block.pair.map((key, index) => figure(key, block.captions?.[index])).join('')}</div>`;
   if (block.videos) return `<div class="case-media-pair">${block.videos.map(videoFigure).join('')}</div>`;
   return '';
 }
