@@ -59,7 +59,7 @@
 .case-gallery .case-caption { line-height: 1.4; }
 .case-flowers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--edge); }
 .case-flowers .case-shot { padding: 0; background: none; }
-.case-flowers .case-shot video, .case-flowers .case-media-view, .case-flowers img { border-radius: 16px; aspect-ratio: 3/4; object-fit: cover; }
+.case-flowers .case-shot video { width: 100%; border-radius: 16px; aspect-ratio: 9 / 10; object-fit: contain; }
 .case-flowers .case-caption { margin-top: 15px; }
 .case-flowers .case-caption strong { font-size: clamp(19px,1.8vw,26px); }
 .case-responsive { display: grid; grid-template-columns: 23fr 77fr; gap: 4%; align-items: center; background: var(--surface); padding: 5%; border-radius: var(--radius); }

@@ -90,7 +90,7 @@ function figure(key, caption = '', narrow = false) {
 
 function videoFigure({ key, title, caption }) {
   return `<figure class="case-shot case-video">
-    <video width="480" height="640" poster="assets/${key}.webp" preload="none" muted playsinline controls aria-label="${attr(title)} — раскрытие">
+    <video width="720" height="800" preload="metadata" muted playsinline controls aria-label="${attr(title)} — раскрытие">
       <source src="assets/${key}.mp4" type="video/mp4" />
     </video>
     <figcaption class="case-caption"><strong>${title}</strong>${caption}</figcaption>
@@ -104,9 +104,7 @@ function renderBlock(block) {
     `<div><h3 class="case-subtitle">${role}</h3><ol>${steps.map(step => `<li>${step}</li>`).join('')}</ol></div>`).join('')}</div>`;
   if (block.comparison) return `<div class="case-changes">${block.comparison.map(([title, before, after]) =>
     `<div><h3 class="case-subtitle">${title}</h3><dl><div><dt>Было</dt><dd>${before}</dd></div><div><dt>Стало</dt><dd>${after}</dd></div></dl></div>`).join('')}</div>`;
-  if (block.flowers) return `<div class="case-flowers">${block.flowers.map(item => item.still
-    ? `<figure class="case-shot case-video">${zoomPicture(item.key, item.title)}<figcaption class="case-caption"><strong>${item.title}</strong>${item.caption}</figcaption></figure>`
-    : videoFigure(item)).join('')}</div>`;
+  if (block.flowers) return `<div class="case-flowers">${block.flowers.map(videoFigure).join('')}</div>`;
   if (block.responsive) return `<div class="case-responsive">${block.responsive.map((key, i) => figure(key, block.captions[i])).join('')}</div>`;
   if (block.h) return `<h3 class="case-subtitle">${block.h}</h3>`;
   if (block.p) return `<p>${block.p}</p>`;
