@@ -207,12 +207,10 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
   .about .split-section { grid-template-columns: minmax(185px, 1fr) minmax(0, 1.75fr); }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(48px, 7vw, 104px) clamp(19px, 2.3vw, 34px); }
-  .project-grid > .project:nth-child(1) { grid-column: span 5; margin-top: clamp(42px, 9vw, 130px); }
-  .project-grid > .project:nth-child(2) { grid-column: span 7; }
-  .project-grid > .project:nth-child(3) { grid-column: span 7; margin-top: clamp(26px, 5vw, 72px); }
-  .project-grid > .project:nth-child(4) { grid-column: span 5; }
-  .project-grid > .project:nth-child(1) img, .project-grid > .project:nth-child(4) img { aspect-ratio: 4 / 5; }
-  .project-grid > .project:nth-child(2) img, .project-grid > .project:nth-child(3) img { aspect-ratio: 4 / 3; }
+  .project-grid > .project { grid-column: span 7; }
+  .project-grid > .project-portrait { grid-column: span 5; }
+  .project-grid > .project-offset { margin-top: clamp(26px, 5vw, 72px); }
+  .project-grid > .project-portrait.project-offset { margin-top: clamp(42px, 9vw, 130px); }
   .project-grid > .project-featured { grid-column: 1 / -1; }
   .project-featured { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 56px); }
 }
