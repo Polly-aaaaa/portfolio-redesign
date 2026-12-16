@@ -97,11 +97,37 @@ function videoFigure({ key, title, caption }) {
   </figure>`;
 }
 
+function screenGallery({ name, label, choices }) {
+  return `<fieldset class="screen-gallery screen-gallery--${name}">
+    <legend class="sr-only">${label}</legend>
+    ${choices.map(({ title, images, note }, i) => `
+      <input class="sr-only" type="radio" id="${name}-${i}" name="${name}" ${i ? '' : 'checked'} />
+      <label for="${name}-${i}">${title}</label>
+      <div class="screen-group">
+        ${images.map(([key, caption]) => `<figure>
+          ${zoomPicture(key, caption)}
+          <figcaption>${caption}</figcaption>
+        </figure>`).join('')}
+        ${note ? `<p>${note}</p>` : ''}
+      </div>`).join('')}
+  </fieldset>`;
+}
+
 function renderBlock(block) {
+  if (block.gallery) return screenGallery(block.gallery);
+  if (block.counts) return `<dl class="library-counts">${block.counts.map(([value, label]) =>
+    `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
   if (block.metrics) return `<dl class="case-numbers">${block.metrics.map(([value, label]) =>
     `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
   if (block.flows) return `<div class="case-flows">${block.flows.map(([role, ...steps]) =>
     `<div><h3 class="case-subtitle">${role}</h3><ol>${steps.map(step => `<li>${step}</li>`).join('')}</ol></div>`).join('')}</div>`;
+  if (block.compare) return `<div class="screen-pair screen-pair--${block.compare}">${['before', 'after'].map((version, i) => {
+    const label = i ? 'Стало' : 'Было';
+    return `<figure>
+      ${zoomPicture(`cases/kefirium/${block.compare}-${version}`, `${label}. ${block.captions[i]}`)}
+      <figcaption><strong>${label}</strong>${block.captions[i]}</figcaption>
+    </figure>`;
+  }).join('')}</div>`;
   if (block.comparison) return `<div class="case-changes">${block.comparison.map(([title, before, after]) =>
     `<div><h3 class="case-subtitle">${title}</h3><dl><div><dt>Было</dt><dd>${before}</dd></div><div><dt>Стало</dt><dd>${after}</dd></div></dl></div>`).join('')}</div>`;
   if (block.flowers) return `<div class="case-flowers">${block.flowers.map(videoFigure).join('')}</div>`;
@@ -119,7 +145,7 @@ function renderBlock(block) {
 function renderNarrative(blocks) {
   const groups = [];
   for (const block of blocks) {
-    const media = Boolean(block.img || block.pair || block.videos || block.flowers || block.responsive);
+    const media = Boolean(block.gallery || block.counts || block.compare || block.img || block.pair || block.videos || block.flowers || block.responsive);
     const previous = groups.at(-1);
     if (previous?.media === media) previous.blocks.push(block);
     else groups.push({ media, blocks: [block] });
@@ -135,7 +161,7 @@ function renderNarrative(blocks) {
 
 function chapter(section, index) {
   const title = section.title || (section.stages ? 'Как шла работа' : '');
-  const headingId = `case-chapter-${index + 1}`;
+  const headingId = section.anchor || `case-chapter-${index + 1}`;
   const steps = section.stages
     ? `<ol class="case-stages">${section.stages.map((stage) => `<li>${stage}</li>`).join('')}</ol>`
     : '';
@@ -207,6 +233,7 @@ function caseHTML(id) {
   const project = CASES[id];
   const introContext = project.lead ? null : project.summary.find((field) => field.label === 'Проблема');
   return [
+    id === 'kefirium' ? `<div class="kefirium-intro">${caseIntro(project, introContext)}</div>` :
     id === 'darium' ? `<div class="darium-intro">${caseIntro(project, introContext)}</div>` : caseIntro(project, introContext),
     summarySection(project, introContext),
     project.phones ? prototypesSection(project.phones) : '',
