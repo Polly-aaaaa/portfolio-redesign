@@ -144,16 +144,34 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 
 .section-heading { margin-bottom: clamp(36px, 6vw, 88px); }
 .section-note { margin-top: 14px; color: var(--muted); font-size: clamp(1rem, 1.45vw, 1.25rem); }
-.project-grid { display: grid; gap: clamp(40px, 7vw, 100px); align-items: start; }
-.project { display: grid; gap: 16px; min-width: 0; }
+.work-section .section-heading { margin-bottom: clamp(32px, 4vw, 56px); }
+.project-grid {
+  --project-gap: clamp(22px, 2.4vw, 34px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(48px, 5.5vw, 80px) var(--project-gap);
+}
+.project { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .project-media { position: relative; overflow: hidden; border-radius: 12px; background: var(--surface); }
 .project-media img { width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; transition: transform .65s var(--ease); }
 .project-media .project-cover-portrait { aspect-ratio: 4 / 5; }
-.project-copy { min-width: 0; }
+.project-copy { display: flex; flex-direction: column; align-items: start; min-width: 0; }
 .project-meta { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .8125rem; line-height: 1.25; }
 .project-title { margin-top: 11px; font-size: clamp(1.45rem, 2.1vw, 2.15rem); font-weight: 600; letter-spacing: -.043em; line-height: 1.12; text-wrap: balance; transition: color .25s; }
-.project-description { max-width: 52ch; margin-top: 11px; color: var(--muted); line-height: 1.55; }
-.project-link { display: inline-block; margin-top: 12px; text-underline-offset: .19em; text-decoration: underline solid rgb(0 0 0 / .3); font-size: .875rem; }
+.project-description { max-width: 52ch; margin-top: 10px; color: var(--muted); line-height: 1.55; }
+.project-link { display: inline-block; margin-top: 16px; text-underline-offset: .19em; text-decoration: underline solid rgb(0 0 0 / .3); font-size: .875rem; }
+.project .project-meta {
+  display: flex;
+  gap: 3px 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.project-meta :is(time, span)::before { content: "·"; margin-right: 8px; }
+.project .project-title { margin-top: 8px; }
+.project-description { text-wrap: pretty; }
 .project-note { margin-top: 7px; color: var(--muted); font-size: .875rem; }
 @media (hover: hover) {
   .project:hover img { transform: scale(1.045); }
@@ -206,13 +224,30 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
   .split-section { grid-template-columns: minmax(170px, 1fr) minmax(0, 2.1fr); gap: clamp(32px, 5vw, 75px); }
   .about .split-section { grid-template-columns: minmax(185px, 1fr) minmax(0, 1.75fr); }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .project-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(48px, 7vw, 104px) clamp(19px, 2.3vw, 34px); }
-  .project-grid > .project { grid-column: span 7; }
-  .project-grid > .project-portrait { grid-column: span 5; }
-  .project-grid > .project-offset { margin-top: clamp(26px, 5vw, 72px); }
-  .project-grid > .project-portrait.project-offset { margin-top: clamp(42px, 9vw, 130px); }
-  .project-grid > .project-featured { grid-column: 1 / -1; }
-  .project-featured { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 56px); }
+}
+@media (max-width: 699px) {
+  .project .project-meta { font-size: .8rem; }
+  .project .project-title { text-wrap: pretty; }
+}
+@media (min-width: 700px) and (max-width: 959px) {
+  .project-grid { row-gap: 48px; }
+  .project { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; align-items: center; }
+}
+@media (min-width: 960px) {
+  .project-grid { display: flex; flex-wrap: wrap; }
+  .project {
+    --share: .5;
+    flex: 1 0 calc((100% - var(--project-gap)) * var(--share) - 1px);
+    display: flex;
+    flex-direction: column;
+  }
+  /* Ширины в паре пропорциональны форматам обложек, чтобы их высоты совпадали. */
+  .project-grid > .project:nth-child(1) { --share: .625; }
+  .project-grid > .project:nth-child(2) { --share: .375; }
+  .project-grid > .project:nth-child(5) { --share: calc(12 / 37); }
+  .project-grid > .project:nth-child(6) { --share: calc(25 / 37); }
+  .project .project-title { font-size: clamp(1.38rem, 2vw, 1.82rem); }
+  .project-description { max-width: 61ch; }
 }
 
 @media (min-width: 820px) {
